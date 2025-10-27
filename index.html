@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-en="Marriage Proposal Submission - Rishta Service" data-ur="رشتے کی تفصیلات جمع کروائیں - شادی کی سروس">Marriage Proposal Submission - Rishta Service</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Set default font to Inter/Urdu -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Noto+Nastaliq+Urdu:wght@400..700&display=swap');
+        body {
+            font-family: 'Inter', 'Noto Nastaliq Urdu', sans-serif;
+            background-color: #f0f4f8; /* Lighter background for a bigger feel */
+        }
+        /* Custom RTL for Urdu */
+        .urdu-rtl {
+            direction: rtl;
+            text-align: right;
+        }
+        /* Ensure checkbox alignment in RTL */
+        .urdu-rtl .items-center {
+            flex-direction: row-reverse;
+            justify-content: flex-end;
+        }
+        .urdu-rtl .items-center input[type="checkbox"] {
+            margin-right: 0.5rem;
+            margin-left: 0;
+        }
+        /* Make sure iframes (ads) are responsive but fit their container */
+        .ad-container iframe {
+            display: block;
+            margin: 0 auto;
+        }
+        /* Hide the success message and ad overlay by default */
+        #success-message {
+            display: none;
+        }
+        #ad-overlay {
+            display: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Ad Interruption Overlay (The core of the new logic) -->
+    <div id="ad-overlay" class="fixed inset-0 bg-gray-900 bg-opacity-90 z-50 flex flex-col items-center justify-center transition-opacity duration-300">
+        <div id="ad-modal-content" class="bg-white p-8 rounded-xl shadow-2xl text-center max-w-sm w-11/12 border-t-4 border-blue-600">
+            
+            <!-- 1. Countdown/Loading State -->
+            <div id="countdown-state">
+                <svg class="animate-spin h-10 w-10 text-blue-600 mx-auto mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <p id="ad-message" class="text-xl font-semibold text-gray-800 mb-2" 
+                   data-en="Loading Ad 1 of 2..." data-ur="اشتہار 1 از 2 لوڈ ہو رہا ہے...">Loading Ad 1 of 2...</p>
+                <p id="ad-countdown" class="text-5xl font-extrabold text-blue-600">3</p>
+                <p class="text-sm text-gray-500 mt-2" 
+                   data-en="Ad window opening now. Please wait for the timer to finish." 
+                   data-ur="اشتہار کی ونڈو اب کھل رہی ہے۔ برائے مہربانی ٹائمر ختم ہونے کا انتظار کریں۔">Ad window opening now. Please wait for the timer to finish.</p>
+            </div>
+            
+            <!-- 2. Continue/Retry State (Hidden initially) -->
+            <div id="continue-state" class="hidden">
+                <p id="continue-message" class="text-xl font-semibold text-gray-800 mb-4"
+                   data-en="Ad watched? Please click Continue/Retry."
+                   data-ur="اشتہار دیکھ لیا؟ برائے مہربانی جاری رکھیں/دوبارہ کوشش کریں۔">Ad watched? Please click Continue/Retry.</p>
+                
+                <p class="text-sm text-gray-500 mb-6" 
+                   data-en="This step is necessary to secure your proposal slot." 
+                   data-ur="یہ قدم آپ کی تجویز کی جگہ کو محفوظ بنانے کے لیے ضروری ہے۔">This step is necessary to secure your proposal slot.</p>
+                   
+                <button onclick="handleContinueClick()" id="continue-button" class="w-full px-6 py-3 bg-green-500 text-white font-bold rounded-lg shadow-xl hover:bg-green-600 transition duration-200 focus:outline-none focus:ring-4 focus:ring-green-400">
+                    <span data-en="Continue (Ad 1 of 2)" data-ur="جاری رکھیں (اشتہار 1 از 2)">Continue (Ad 1 of 2)</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Header & Language Switcher -->
+    <header class="bg-blue-800 shadow-xl p-4 sticky top-0 z-10">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <h1 id="page-title" class="text-3xl font-extrabold text-white" data-en="Marriage Proposal Service" data-ur="رشتے کی سروس">
+                Marriage Proposal Service
+            </h1>
+            <button id="lang-toggle" onclick="toggleLanguage()"
+                class="px-4 py-2 bg-yellow-400 text-blue-800 font-bold rounded-lg shadow-lg transition duration-150 hover:bg-yellow-500 focus:outline-none focus:ring-4 focus:ring-yellow-300">
+                <span data-en="Switch to Urdu" data-ur="Switch to English">Switch to Urdu</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Top Horizontal Ad (728x90) -->
+    <div class="w-full text-center py-4 bg-gray-200 ad-container">
+        <!-- Adsterra 728x90 Banner -->
+        <script type="text/javascript">
+            atOptions = {
+                'key' : '773fd269870a5c4e1bf9c89a2d8ba301',
+                'format' : 'iframe',
+                'height' : 90,
+                'width' : 728,
+                'params' : {}
+            };
+        </script>
+        <script type="text/javascript" src="//indulgencelate.com/773fd269870a5c4e1bf9c89a2d8ba301/invoke.js"></script>
+        <!-- End 728x90 Adsterra Code -->
+    </div>
+    
+    <!-- Main Content Layout (Form + Ads) -->
+    <main class="flex-grow p-4 md:p-8 max-w-7xl mx-auto w-full">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+            <!-- Left Skyscraper Ad Column (Desktop Only) -->
+            <div class="hidden lg:block lg:col-span-2 ad-container">
+                <div class="sticky top-20 space-y-6">
+                    <!-- Adsterra 160x600 Skyscraper -->
+                    <script type="text/javascript">
+                        atOptions = {
+                            'key' : '7db6376031c753d839c9e87d8b00c5ac',
+                            'format' : 'iframe',
+                            'height' : 600,
+                            'width' : 160,
+                            'params' : {}
+                        };
+                    </script>
+                    <script type="text/javascript" src="//indulgencelate.com/7db6376031c753d839c9e87d8b00c5ac/invoke.js"></script>
+                    <!-- Adsterra 160x300 Ad (Secondary) -->
+                    <script type="text/javascript">
+                        atOptions = {
+                            'key' : '50ed9ec648ff82144d658cc03934480b',
+                            'format' : 'iframe',
+                            'height' : 300,
+                            'width' : 160,
+                            'params' : {}
+                        };
+                    </script>
+                    <script type="text/javascript" src="//indulgencelate.com/50ed9ec648ff82144d658cc03934480b/invoke.js"></script>
+                </div>
+            </div>
+
+            <!-- Central Form & Content Column -->
+            <div class="lg:col-span-8">
+                
+                <!-- Main Content/Intro Section -->
+                <div class="bg-white p-6 md:p-8 rounded-xl shadow-lg mb-8">
+                    <h2 class="text-2xl md:text-3xl font-bold text-blue-700 mb-4" 
+                        data-en="Submit Your Marriage Proposal Details" 
+                        data-ur="رشتے کی تفصیلات جمع کروائیں">
+                        Submit Your Marriage Proposal Details
+                    </h2>
+                    <p class="text-gray-600 leading-relaxed" 
+                       data-en="Welcome to our matchmaking service. Please fill out the form below with your true information. Your photo and WhatsApp number are essential for potential proposals. Our team will review your data and contact you about suitable rishtas."
+                       data-ur="ہماری رشتے کی سروس میں خوش آمدید۔ براہ کرم نیچے دیے گئے فارم کو اپنی حقیقی معلومات کے ساتھ پُر کریں۔ آپ کی تصویر اور واٹس ایپ نمبر ممکنہ رشتوں کے لیے ضروری ہے۔ ہماری ٹیم آپ کے ڈیٹا کا جائزہ لے گی اور مناسب رشتوں کے بارے میں آپ سے رابطہ کرے گی۔">
+                        Welcome to our matchmaking service. Please fill out the form below with your true information. Your photo and WhatsApp number are essential for potential proposals. Our team will review your data and contact you about suitable rishtas.
+                    </p>
+                </div>
+                
+                <div id="form-card" class="bg-white p-6 md:p-10 rounded-xl shadow-2xl transition duration-300 border-t-4 border-blue-600">
+                    
+                    <!-- Submission Success Message (Updated) -->
+                    <div id="success-message" class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded-lg" role="alert">
+                        <p class="font-bold text-xl mb-1" data-en="Data submitted safely!" data-ur="ڈیٹا کامیابی سے جمع ہو گیا ہے!">Data submitted safely!</p>
+                        <p data-en="Your data will be safely submitted. After review, we will MSG you on WhatsApp for suitable proposals. Thank you." data-ur="آپ کا ڈیٹا محفوظ طریقے سے جمع ہو جائے گا۔ جائزے کے بعد، ہم مناسب رشتوں کے لیے آپ کو واٹس ایپ پر میسج کریں گے۔ شکریہ۔">
+                            Your data will be safely submitted. After review, we will MSG you on WhatsApp for suitable proposals. Thank you.
+                        </p>
+                    </div>
+
+                    <!-- Data Collection Form -->
+                    <form id="data-form" onsubmit="submitForm(event)">
+                        <!-- Hidden field to store the Proposal ID from the URL -->
+                        <input type="hidden" id="rishta-id" name="rishta-id" value="">
+                        
+                        <!-- Display the tracked ID if available (for user confirmation) -->
+                        <div id="rishta-id-display" class="mb-4 p-3 bg-indigo-100 border border-indigo-300 rounded-lg text-indigo-700 hidden">
+                            <p class="font-semibold" data-en="Interested Proposal ID: " data-ur="دلچسپی کا رشتہ آئی ڈی: ">Interested Proposal ID: </p>
+                            <span id="tracked-id-value" class="font-bold text-lg">N/A</span>
+                        </div>
+                        
+                        <div class="space-y-6">
+                            
+                            <!-- Name -->
+                            <div>
+                                <label for="name" class="block text-sm font-medium text-gray-700 mb-1" data-en="Full Name" data-ur="پورا نام">Full Name</label>
+                                <input type="text" id="name" name="name" required
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150 shadow-inner">
+                            </div>
+
+                            <!-- Country -->
+                            <div>
+                                <label for="country" class="block text-sm font-medium text-gray-700 mb-1" data-en="Country of Residence" data-ur="رہائشی ملک">Country of Residence</label>
+                                <input type="text" id="country" name="country" required
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150 shadow-inner">
+                            </div>
+
+                            <!-- City -->
+                            <div>
+                                <label for="city" class="block text-sm font-medium text-gray-700 mb-1" data-en="City" data-ur="شہر">City</label>
+                                <input type="text" id="city" name="city" required
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150 shadow-inner">
+                            </div>
+
+                            <!-- Source of Income (Job/Business) -->
+                            <div>
+                                <label for="income-source" class="block text-sm font-medium text-gray-700 mb-1" data-en="Main Source of Income (Job/Business)" data-ur="آمدنی کا بنیادی ذریعہ (نوکری/کاروبار)">Main Source of Income (Job/Business)</label>
+                                <input type="text" id="income-source" name="income-source"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150 shadow-inner">
+                            </div>
+                            
+                            <!-- Monthly Income Range -->
+                            <div>
+                                <label for="monthly-income" class="block text-sm font-medium text-gray-700 mb-1" data-en="Monthly Income Range (PKR)" data-ur="ماہانہ آمدنی کی حد (PKR)">Monthly Income Range (PKR)</label>
+                                <select id="monthly-income" name="monthly-income" required
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150 shadow-inner">
+                                    <option value="" disabled selected data-en="Select Range" data-ur="حد منتخب کریں">Select Range</option>
+                                    <option value="under_30k" data-en="Under 30,000" data-ur="30,000 سے کم">Under 30,000</option>
+                                    <option value="30k_50k" data-en="30,000 - 50,000" data-ur="30,000 - 50,000">30,000 - 50,000</option>
+                                    <option value="50k_100k" data-en="50,000 - 100,000" data-ur="50,000 - 100,000">50,000 - 100,000</option>
+                                    <option value="100k_150k" data-en="100,000 - 150,000" data-ur="100,000 - 150,000">100,000 - 150,000</option>
+                                    <option value="150k_plus" data-en="150,000 +" data-ur="150,000 +">150,000 +</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Free Time Hobbies (Checkboxes) -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2" data-en="Free Time Activities (Can choose multiple)" data-ur="فارغ وقت میں مشاغل (متعدد کا انتخاب کر سکتے ہیں)">Free Time Activities (Can choose multiple)</label>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 p-3 border border-gray-300 rounded-lg bg-gray-50">
+                                    
+                                    <!-- Option: Watching TV -->
+                                    <label class="flex items-center space-x-2">
+                                        <input type="checkbox" name="hobbies" value="tv" class="form-checkbox text-blue-600 rounded">
+                                        <span data-en="Watching TV" data-ur="ٹی وی دیکھنا">Watching TV</span>
+                                    </label>
+                                    
+                                    <!-- Option: Sport -->
+                                    <label class="flex items-center space-x-2">
+                                        <input type="checkbox" name="hobbies" value="sport" class="form-checkbox text-blue-600 rounded">
+                                        <span data-en="Sport" data-ur="کھیل کود">Sport</span>
+                                    </label>
+                                    
+                                    <!-- Option: Movies -->
+                                    <label class="flex items-center space-x-2">
+                                        <input type="checkbox" name="hobbies" value="movie" class="form-checkbox text-blue-600 rounded">
+                                        <span data-en="Movies" data-ur="فلمیں دیکھنا">Movies</span>
+                                    </label>
+                                    
+                                    <!-- Option: Cricket -->
+                                    <label class="flex items-center space-x-2">
+                                        <input type="checkbox" name="hobbies" value="cricket" class="form-checkbox text-blue-600 rounded">
+                                        <span data-en="Cricket" data-ur="کرکٹ">Cricket</span>
+                                    </label>
+                                    
+                                    <!-- Option: Sleeping -->
+                                    <label class="flex items-center space-x-2">
+                                        <input type="checkbox" name="hobbies" value="sleeping" class="form-checkbox text-blue-600 rounded">
+                                        <span data-en="Sleeping" data-ur="سونا">Sleeping</span>
+                                    </label>
+                                    
+                                    <!-- Option: Other -->
+                                    <label class="flex items-center space-x-2">
+                                        <input type="checkbox" name="hobbies" value="other" class="form-checkbox text-blue-600 rounded">
+                                        <span data-en="Other" data-ur="دیگر">Other</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- WhatsApp Number -->
+                            <div>
+                                <label for="whatsapp-number" class="block text-sm font-medium text-gray-700 mb-1" data-en="WhatsApp Number (with Country Code)" data-ur="واٹس ایپ نمبر (بشمول کنٹری کوڈ)">WhatsApp Number (with Country Code)</label>
+                                <input type="tel" id="whatsapp-number" name="whatsapp-number" required
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150 shadow-inner"
+                                    placeholder="+92 3XX XXXX XXX">
+                            </div>
+
+                            <!-- Photo Upload -->
+                            <div>
+                                <label for="photo" class="block text-sm font-medium text-gray-700 mb-1" data-en="Upload Photo (Required for proposals)" data-ur="تصویر اپ لوڈ کریں (رشتوں کے لیے ضروری)">Upload Photo (Required for proposals)</label>
+                                <input type="file" id="photo" name="photo" accept="image/*" required
+                                    class="w-full text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer">
+                            </div>
+
+                            <!-- Submit Button -->
+                            <button type="submit" id="submit-button"
+                                class="w-full px-6 py-3 bg-green-500 text-white font-bold rounded-lg shadow-xl hover:bg-green-600 transition duration-200 transform hover:scale-[1.01] focus:outline-none focus:ring-4 focus:ring-green-400">
+                                <span data-en="Submit & Review Proposal" data-ur="رشتہ جمع کروائیں اور جائزہ لیں">Submit & Review Proposal</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Ad Column (300x250 Ad is key here) -->
+            <div class="lg:col-span-2 ad-container flex justify-center items-start lg:block">
+                 <div class="w-[300px] h-[250px] lg:w-auto lg:h-auto sticky top-20">
+                    <!-- Adsterra 300x250 Banner (Crucial Ad placement) -->
+                    <script type="text/javascript">
+                        atOptions = {
+                            'key' : '50f6d636eb88afca726443a973a7b510',
+                            'format' : 'iframe',
+                            'height' : 250,
+                            'width' : 300,
+                            'params' : {}
+                        };
+                    </script>
+                    <script type="text/javascript" src="//indulgencelate.com/50f6d636eb88afca726443a973a7b510/invoke.js"></script>
+                    <!-- End 300x250 Adsterra Code -->
+                 </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Bottom Footer Ad Zone -->
+    <footer class="w-full text-center py-6 bg-gray-200 mt-10 ad-container">
+        <p class="text-sm text-gray-700 mb-3" data-en="Advertisements help keep this service free." data-ur="اشتہارات اس سروس کو مفت رکھنے میں مدد کرتے ہیں۔">Advertisements help keep this service free.</p>
+        
+        <!-- Adsterra 468x60 Banner -->
+        <script type="text/javascript">
+            atOptions = {
+                'key' : '3e80f05cbb808c542221344c97a3ac4d',
+                'format' : 'iframe',
+                'height' : 60,
+                'width' : 468,
+                'params' : {}
+            };
+        </script>
+        <script type="text/javascript" src="//indulgencelate.com/3e80f05cbb808c542221344c97a3ac4d/invoke.js"></script>
+
+        <!-- Adsterra 320x50 Ad (for small screens) -->
+        <div class="mt-4 block md:hidden">
+            <script type="text/javascript">
+                atOptions = {
+                    'key' : '56226bc9da8d68db49dc8a19463e77d9',
+                    'format' : 'iframe',
+                    'height' : 50,
+                    'width' : 320,
+                    'params' : {}
+                };
+            </script>
+            <script type="text/javascript" src="//indulgencelate.com/56226bc9da8d68db49dc8a19463e77d9/invoke.js"></script>
+        </div>
+    </footer>
+
+
+    <script>
+        const ENGLISH = 'en';
+        const URDU = 'ur';
+        let currentLang = ENGLISH;
+        
+        // Monetization links
+        const AD_LINKS = [
+            'https://enabledetective.com/zb2ueh0q30?key=815779127cbdffc46077e537155d0621', // Link 0 (Adsterra)
+            'https://otieu.com/4/9192831' // Link 1 (Monetag - UPDATED)
+        ];
+        
+        // Tracking which ad step we are on (0 for Ad 1, 1 for Ad 2)
+        let currentAdIndex = 0; 
+
+
+        // Reads a parameter from the URL query string
+        function getQueryParam(param) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(param);
+        }
+
+        // Function to update all text elements
+        function updateText(lang) {
+            // Update all elements with data-en/data-ur attributes
+            const elements = document.querySelectorAll('[data-en]');
+            elements.forEach(el => {
+                const enText = el.getAttribute('data-en');
+                const urText = el.getAttribute('data-ur');
+                const targetText = lang === URDU ? urText : enText;
+                
+                // Skip input/textarea/file elements, as their text content is not the label
+                if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                    return;
+                }
+
+                // Handle text content translation
+                if (targetText) {
+                    el.textContent = targetText;
+                }
+            });
+
+            // Handle RTL/LTR for the entire body and the form card
+            const body = document.body;
+            const card = document.getElementById('form-card');
+            const toggleButton = document.getElementById('lang-toggle');
+            const displayLabel = document.querySelector('#rishta-id-display p');
+            const adOverlayContent = document.getElementById('ad-modal-content');
+
+            if (lang === URDU) {
+                body.classList.add('urdu-rtl');
+                if (card) card.classList.add('urdu-rtl');
+                if (toggleButton) toggleButton.querySelector('span').textContent = 'Switch to English';
+                if (displayLabel) displayLabel.textContent = displayLabel.getAttribute('data-ur'); 
+                
+                // Ad Overlay Translation
+                if(adOverlayContent) {
+                    document.getElementById('ad-message').textContent = document.getElementById('ad-message').getAttribute('data-ur');
+                    document.querySelector('#countdown-state .text-sm').textContent = document.querySelector('#countdown-state .text-sm').getAttribute('data-ur');
+                    document.getElementById('continue-message').textContent = document.getElementById('continue-message').getAttribute('data-ur');
+                    document.querySelector('#continue-state .text-sm').textContent = document.querySelector('#continue-state .text-sm').getAttribute('data-ur');
+                    document.querySelector('#continue-button span').textContent = document.querySelector('#continue-button span').getAttribute('data-ur');
+                }
+
+            } else {
+                body.classList.remove('urdu-rtl');
+                if (card) card.classList.remove('urdu-rtl');
+                if (toggleButton) toggleButton.querySelector('span').textContent = 'Switch to Urdu';
+                if (displayLabel) displayLabel.textContent = displayLabel.getAttribute('data-en'); 
+                 
+                 // Ad Overlay Translation
+                if(adOverlayContent) {
+                    document.getElementById('ad-message').textContent = document.getElementById('ad-message').getAttribute('data-en');
+                    document.querySelector('#countdown-state .text-sm').textContent = document.querySelector('#countdown-state .text-sm').getAttribute('data-en');
+                    document.getElementById('continue-message').textContent = document.getElementById('continue-message').getAttribute('data-en');
+                    document.querySelector('#continue-state .text-sm').textContent = document.querySelector('#continue-state .text-sm').getAttribute('data-en');
+                    document.querySelector('#continue-button span').textContent = document.querySelector('#continue-button span').getAttribute('data-en');
+                }
+            }
+        }
+
+        // Function to switch language
+        function toggleLanguage() {
+            currentLang = currentLang === ENGLISH ? URDU : ENGLISH;
+            localStorage.setItem('lang', currentLang);
+            updateText(currentLang);
+        }
+
+        // --- Ad and Submission Logic (NEW Multi-Step) ---
+
+        function finalizeSubmission() {
+             // 1. Hide Ad Overlay
+            document.getElementById('ad-overlay').style.display = 'none';
+
+            // 2. Hide the form, show the success message
+            const form = document.getElementById('data-form');
+            const successMessage = document.getElementById('success-message');
+            form.style.display = 'none';
+            successMessage.style.display = 'block';
+
+            // 3. Scroll to the top of the form area to show the message clearly
+            document.getElementById('form-card').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Handles the click on the "Continue" button after an ad step
+        function handleContinueClick() {
+            // Hide continue state UI
+            document.getElementById('continue-state').classList.add('hidden');
+            
+            if (currentAdIndex === 0) {
+                // Move to the second ad step
+                currentAdIndex = 1; 
+                startAdSequence(currentAdIndex);
+            } else if (currentAdIndex === 1) {
+                // Both ads watched, finalize submission
+                finalizeSubmission();
+            }
+        }
+
+
+        let countdownInterval;
+
+        function startAdSequence(adIndex) {
+            // Show countdown state UI
+            const countdownState = document.getElementById('countdown-state');
+            const continueState = document.getElementById('continue-state');
+            countdownState.classList.remove('hidden');
+            continueState.classList.add('hidden');
+
+            const adMessageEl = document.getElementById('ad-message');
+            const continueButtonSpan = document.querySelector('#continue-button span');
+            
+            // --- Step 1: Update UI for the current ad ---
+            if (adIndex === 0) {
+                adMessageEl.setAttribute('data-en', 'Loading Ad 1 of 2...');
+                adMessageEl.setAttribute('data-ur', 'اشتہار 1 از 2 لوڈ ہو رہا ہے...');
+                continueButtonSpan.setAttribute('data-en', 'Continue (Ad 1 of 2)');
+                continueButtonSpan.setAttribute('data-ur', 'جاری رکھیں (اشتہار 1 از 2)');
+                
+            } else { // adIndex === 1
+                adMessageEl.setAttribute('data-en', 'Loading Ad 2 of 2...');
+                adMessageEl.setAttribute('data-ur', 'اشتہار 2 از 2 لوڈ ہو رہا ہے...');
+                continueButtonSpan.setAttribute('data-en', 'Finalize Submission');
+                continueButtonSpan.setAttribute('data-ur', 'فارم مکمل کریں');
+            }
+            // Apply language update
+            updateText(currentLang); 
+            
+            // --- Step 2: Open Ad Link (FIXED LOGIC) ---
+            
+            // This is the fix: We use adIndex (0 or 1) directly to select the link, 
+            // ensuring the first ad opens Link 0 and the second opens Link 1.
+            const linkToOpen = AD_LINKS[adIndex]; 
+            
+            const countdownEl = document.getElementById('ad-countdown');
+            let count = 3;
+            countdownEl.textContent = count;
+            
+            // Open ad after a small delay to allow the user to read the message
+            setTimeout(() => {
+                window.open(linkToOpen, '_blank');
+                // The buggy adClickCount logic has been removed for a clean two-step process
+            }, 500); // 0.5s delay before opening link
+
+            // Clear any previous interval just in case
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+            }
+
+            // --- Step 3: Start Countdown Interval ---
+            countdownInterval = setInterval(() => {
+                count--;
+                countdownEl.textContent = count;
+
+                if (count <= 0) {
+                    clearInterval(countdownInterval);
+                    
+                    // Transition to the "Continue" state
+                    countdownState.classList.add('hidden');
+                    continueState.classList.remove('hidden');
+                }
+            }, 1000); // 1 second interval
+        }
+
+
+        // Handle Form Submission
+        function submitForm(event) {
+            event.preventDefault(); // Stop default form submission
+            
+            // Reset state for a new submission
+            currentAdIndex = 0;
+            
+            const adOverlay = document.getElementById('ad-overlay');
+            
+            // 1. Show Ad Overlay
+            adOverlay.style.display = 'flex';
+            
+            // 2. Start the sequence for the first ad (Ad 0)
+            startAdSequence(currentAdIndex);
+        }
+
+        // --- Initialization ---
+
+        // Initialize language and track Rishta ID on load
+        function initializeLanguage() {
+            // 1. Language Initialization
+            const savedLang = localStorage.getItem('lang');
+            if (savedLang) {
+                currentLang = savedLang;
+            }
+            updateText(currentLang);
+
+            // 2. Rishta ID Tracking
+            const rishtaId = getQueryParam('rishta_id');
+            const rishtaIdField = document.getElementById('rishta-id');
+            const rishtaIdDisplay = document.getElementById('rishta-id-display');
+            const trackedIdValue = document.getElementById('tracked-id-value');
+
+            if (rishtaId && rishtaIdField) {
+                rishtaIdField.value = rishtaId; // Store value in hidden field
+                
+                // Show the tracked ID to the user for confirmation
+                if(rishtaIdDisplay && trackedIdValue) {
+                    trackedIdValue.textContent = rishtaId;
+                    rishtaIdDisplay.classList.remove('hidden');
+                }
+                console.log(`Rishta ID detected and set: ${rishtaId}`);
+            } else if (rishtaIdDisplay) {
+                // If no ID is found, inform the user they are submitting a general profile
+                 trackedIdValue.textContent = 'General Profile Submission';
+                 rishtaIdDisplay.classList.remove('hidden');
+                 rishtaIdDisplay.classList.remove('bg-indigo-100');
+                 rishtaIdDisplay.classList.add('bg-gray-100');
+            }
+        }
+
+        // Wait for the window to load before initializing language settings
+        window.onload = initializeLanguage;
+
+    </script>
+
+    <!-- Adsterra Notice Banners Script -->
+    <script async="async" data-cfasync="false" src="//indulgencelate.com/bdaac2d30072ee1a67c3ad4e7444cdd1/invoke.js"></script>
+    <div id="container-bdaac2d30072ee1a67c3ad4e7444cdd1"></div>
+
+    <!-- Adsterra Social Bar Scripts -->
+    <script type='text/javascript' src='//indulgencelate.com/a1/d8/92/a1d892da464ab3e33ae20d0f8d371649.js'></script>
+    <script type='text/javascript' src='//indulgencelate.com/0b/12/20/0b1220def63aca7334f44e6d2d49cf3f.js'></script>
+
+</body>
+</html>
